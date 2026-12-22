@@ -189,7 +189,7 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfe0ff;backgrou
 <label>ALPN</label><input id="alpn" required>
 <label>Port في رابط العميل</label><input id="port" type="number" min="1" max="65535" required>
 <label>اسم الكونفيج</label><input id="remark">
-<div class="note">لازم Host وSNI يكونوا دومينات مسموح بيها ومغطاة بشهادة TLS على الدومين اللي بتستخدمه. تغيير القيم هنا لا يمنحك ملكية أو صلاحية استخدام دومين طرف ثالث.</div>
+<div class="note">مفيش تحقق من قائمة دومينات مسموحة — أي Host وSNI بيتقبلوا. استخدم دومين تملكه أو مصرح لك باستخدامه ومغطى بشهادة TLS؛ تغيير القيم هنا مش بيمنحك صلاحية استخدام دومين طرف ثالث.</div>
 <button id="save" type="submit">حفظ الإعدادات وإعادة تشغيل Xray</button>
 <div class="muted" id="saveMsg" role="status" style="margin-top:8px"></div>
 </form>
