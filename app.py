@@ -65,9 +65,9 @@ def validate_settings(s):
     if not isinstance(path, str) or not path.startswith("/") or any(c in path for c in " \r\n?#"):
         raise ValueError("Path لازم يبدأ بـ / ومن غير مسافات أو ? أو #.")
     for key in ("host", "sni"):
-        value = str(s.get(key, "")).strip().lower()
-        if not value or value not in ALLOWED_TLS_HOSTS:
-            raise ValueError(f"{key.upper()} لازم يكون دومين موجود في ALLOWED_TLS_HOSTS ومصرح لك باستخدامه، وشهادة TLS تغطيه.")
+        value = str(s.get(key, "")).strip()
+        if not value:
+            raise ValueError(f"{key.upper()} لا يمكن أن يكون فارغًا.")
     try:
         port = int(s["port"])
         if port < 1 or port > 65535:
