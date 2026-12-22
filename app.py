@@ -20,7 +20,7 @@ NET_PREV = psutil.net_io_counters()
 NET_PREV_AT = time.time()
 NET_RATE = {"up": 0.0, "down": 0.0}
 
-PUBLIC_HOST = os.getenv("PUBLIC_HOST", "").strip()
+PUBLIC_HOST = (os.getenv("PUBLIC_HOST") or os.getenv("CLOADY_PRIMARY_HOST") or "").strip()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 ALLOWED_TLS_HOSTS = {
     x.strip().lower()
