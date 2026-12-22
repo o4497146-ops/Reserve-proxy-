@@ -5,12 +5,13 @@
   "inbounds": [
     {
       "listen": "0.0.0.0",
-      "port": 10000,
+      "port": 3000,
       "protocol": "vless",
       "settings": {
         "clients": [
           {
-            "id": "146e4e41-c79a-8079-09db-61b7a6780113"
+            "id": "146e4e41-c79a-8079-09db-61b7a6780113",
+            "email": "cloady-ws-client"
           }
         ],
         "decryption": "none"
@@ -21,12 +22,16 @@
         "wsSettings": {
           "path": "/Telegram-@LibsVPN_UK"
         }
+      },
+      "sniffing": {
+        "enabled": false
       }
     }
   ],
   "outbounds": [
     {
-      "protocol": "freedom"
+      "protocol": "freedom",
+      "tag": "direct"
     }
   ]
 }
