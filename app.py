@@ -75,7 +75,7 @@ def validate_settings(s):
     except Exception:
         raise ValueError("Port غير صالح.")
     alpn = str(s.get("alpn", "http/1.1")).strip()
-    if not alpn or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.-" for c in alpn):
+    if not alpn or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,./-" for c in alpn):
         raise ValueError("قيمة ALPN غير صالحة.")
     s["port"] = port
     s["alpn"] = alpn
