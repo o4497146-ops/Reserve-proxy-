@@ -1,0 +1,2 @@
+FROM teddysun/xray:latest
+COPY Config.json /etc/xray/config.json
