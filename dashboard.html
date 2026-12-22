@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLESS Control Panel</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#131b2e;--muted:#91a0b8;--line:#26334d;--accent:#7c9cff;--good:#31c48d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#111b31);color:#edf2ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1050px;margin:28px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.pill{padding:7px 12px;border:1px solid #285d4b;color:#7be0b5;border-radius:30px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.metric{font-size:25px;font-weight:700;margin-top:8px}.unit{font-size:12px;color:var(--muted);font-weight:400}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.card h2{font-size:17px;margin:0 0 15px}
+label{display:block;color:#b9c6dc;font-size:13px;margin:12px 0 6px}input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1325;color:white;font:inherit;direction:ltr;text-align:left}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#081126;font-weight:700;cursor:pointer;margin-top:14px}
+button.secondary{background:#263653;color:#e7eeff}button:disabled{opacity:.5;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.code{background:#080e1b;border:1px solid var(--line);border-radius:9px;padding:12px;direction:ltr;text-align:left;overflow-wrap:anywhere;font:12px ui-monospace,monospace;min-height:75px}
+.note{background:#332b17;border:1px solid #665323;color:#f2d891;border-radius:10px;padding:11px;font-size:12px;line-height:1.7;margin-top:12px}
+.status{font-weight:700;color:var(--good)}.bar{height:7px;background:#26334d;border-radius:8px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--accent);width:0}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.metric{font-size:22px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>VLESS Control Panel</h1><div class="muted">إدارة السيرفر ومراقبة الأداء</div></div><div class="pill">● <span id="status">جارٍ الفحص</span></div></div>
+<section class="grid">
+ <div class="card"><div class="muted">استهلاك CPU</div><div class="metric" id="cpu">--<span class="unit"> %</span></div><div class="bar"><span id="cpuBar"></span></div></div>
+ <div class="card"><div class="muted">استهلاك RAM</div><div class="metric" id="ram">--<span class="unit"> %</span></div><div class="bar"><span id="ramBar"></span></div><div class="muted" id="ramDetail"></div></div>
+ <div class="card"><div class="muted">سرعة الرفع الحالية</div><div class="metric" id="up">--<span class="unit"> Mbps</span></div></div>
+ <div class="card"><div class="muted">سرعة التنزيل الحالية</div><div class="metric" id="down">--<span class="unit"> Mbps</span></div></div>
+</section>
+<div class="layout">
+<section class="card">
+<h2>إعدادات VLESS</h2>
+<form id="settings">
+<label>UUID</label><input id="uuid" required>
+<label>WebSocket Path</label><input id="path" required>
+<label>Host Header</label><input id="host" required>
+<label>TLS SNI</label><input id="sni" required>
+<label>ALPN</label><input id="alpn" required>
+<label>Port في رابط العميل</label><input id="port" type="number" min="1" max="65535" required>
+<label>اسم الكونفيج</label><input id="remark">
+<div class="note">لازم Host وSNI يكونوا دومينات مسموح بيها ومغطاة بشهادة TLS على الدومين اللي بتستخدمه. تغيير القيم هنا لا يمنحك ملكية أو صلاحية استخدام دومين طرف ثالث.</div>
+<button id="save" type="submit">حفظ الإعدادات وإعادة تشغيل Xray</button>
+<div class="muted" id="saveMsg" role="status"></div>
+</form>
+</section>
+<section class="card">
+<h2>رابط VLESS لـ V2Box</h2>
+<div class="muted">الرابط بيتولد من الإعدادات المحفوظة.</div>
+<div class="code" id="vless">اضغط تحديث الرابط</div>
+<div class="actions"><button onclick="loadLink()">تحديث الرابط</button><button class="secondary" onclick="copyLink()">نسخ الرابط</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2>حالة السيرفر</h2>
+<div class="muted">Xray: <span id="xrayState" class="status">--</span></div>
+<p class="muted">مدة التشغيل: <b id="uptime">--</b></p>
+<p class="muted">زمن اتصال خارجي TCP: <b id="latency">--</b></p>
+<p class="muted">إجمالي الشبكة داخل الحاوية؛ مش قياس سرعة باقة المستخدم: <b id="network">--</b></p>
+<div class="muted">تحديث تلقائي كل 5 ثوانٍ</div>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(url,opts={}){let r=await fetch(url,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});let d=await r.json().catch(()=>({detail:r.statusText}));if(!r.ok)throw Error(d.detail||'Request failed');return d}
+async function loadConfig(){let s=await api('/api/config');['uuid','path','host','sni','alpn','port','remark'].forEach(k=>$(k).value=s[k]??'')}
+$('settings').addEventListener('submit',async e=>{e.preventDefault();$('save').disabled=true;$('saveMsg').textContent='جارٍ الحفظ...';let s={};['uuid','path','host','sni','alpn','remark'].forEach(k=>s[k]=$(k).value.trim());s.port=Number($('port').value);try{let d=await api('/api/config',{method:'POST',body:JSON.stringify(s)});$('saveMsg').textContent=d.message;await loadLink();await refresh()}catch(err){$('saveMsg').textContent='خطأ: '+err.message}finally{$('save').disabled=false}});
+async function loadLink(){try{$('vless').textContent=(await api('/api/vless')).link}catch(e){$('vless').textContent='خطأ: '+e.message}}
+async function copyLink(){let t=$('vless').textContent;if(!t.startsWith('vless://'))return alert('حدّث الرابط الأول');try{await navigator.clipboard.writeText(t);alert('تم نسخ رابط VLESS')}catch(e){alert('النسخ غير متاح في المتصفح')}}
+function duration(s){let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return `${h} ساعة ${m} دقيقة ${sec} ثانية`}
+async function refresh(){try{let m=await api('/api/metrics');$('status').textContent=m.xray==='running'?'Online':'Offline';$('xrayState').textContent=m.xray;$('uptime').textContent=duration(m.uptime_seconds);$('cpu').innerHTML=m.cpu_percent.toFixed(1)+'<span class="unit"> %</span>';$('cpuBar').style.width=Math.min(100,m.cpu_percent)+'%';$('ram').innerHTML=(m.memory_percent??0).toFixed(1)+'<span class="unit"> %</span>';$('ramBar').style.width=Math.min(100,m.memory_percent??0)+'%';$('ramDetail').textContent=m.memory_used_mb+' / '+m.memory_total_mb+' MB';$('up').innerHTML=m.upload_mbps+'<span class="unit"> Mbps</span>';$('down').innerHTML=m.download_mbps+'<span class="unit"> Mbps</span>';$('latency').textContent=m.egress_latency_ms===null?'غير متاح':m.egress_latency_ms+' ms';$('network').textContent='رفع '+m.upload_mbps+' / تنزيل '+m.download_mbps+' Mbps'}catch(e){$('status').textContent='تعذر الاتصال'}}
+loadConfig().then(loadLink).catch(e=>$('saveMsg').textContent=e.message);refresh();setInterval(refresh,5000);
+</script></body></html>

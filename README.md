@@ -1,21 +1,32 @@
-# Cloady — one-service VLESS over WebSocket
+# Cloady One-Service VLESS Dashboard
 
-This project runs Xray as a single web service. Cloady terminates HTTPS/TLS at its managed edge and forwards WebSocket traffic to the container on port 3000.
+واجهة إدارة ومراقبة لـ Xray VLESS over WebSocket داخل Container واحد. Cloady ينهي TLS على الدومين العام ويمرر HTTP/WebSocket إلى المنفذ 3000.
 
-## Files
+## الملفات
 - `Dockerfile`
-- `config.json`
+- `app.py`
+- `dashboard.html`
+- `nginx.conf`
+- `supervisord.conf`
 
-## Deploy on Cloady
-1. Put these two files in the repository root (same level).
-2. Remove/rename `compose.yaml` so Cloady detects the Dockerfile instead.
-3. Create a new application from this repository, or redeploy the app after changing its build source/configuration.
-4. Set the service's HTTP endpoint to container port `3000`.
-5. Use the Cloady-provided hostname as the client address and TLS SNI/Host. The platform-managed certificate is for that hostname.
-6. Client transport: WebSocket; path: `/Telegram-@LibsVPN_UK`; TLS enabled on the client-facing connection.
+## قبل النشر على Cloady
+1. ارفع الملفات إلى جذر GitHub repository.
+2. احذف أو أعد تسمية `compose.yaml` القديم حتى يكتشف Cloady الـ Dockerfile.
+3. اجعل الخدمة الواحدة تستقبل HTTP على المنفذ `3000`.
+4. أضف Environment Variables:
+   - `ADMIN_PASSWORD`: كلمة مرور قوية للوحة التحكم.
+   - `PUBLIC_HOST`: اسم الدومين العام الذي أصدر Cloady شهادة TLS له، من غير `https://` أو مسار.
+   - اختياري `ALLOWED_TLS_HOSTS`: قائمة دومينات مفصولة بفواصل، فقط دومينات تملكها/مصرح لك باستخدامها وشهادة TLS تغطيها.
+   - اختياري `VLESS_UUID`: UUID مبدئي.
+   - اختياري `WS_PATH`: مسار WS مبدئي.
+5. اعمل Deploy، ثم افتح الدومين واضغط `/admin/`.
+6. سجل الدخول باسم المستخدم `admin` وكلمة المرور التي وضعتها في `ADMIN_PASSWORD`.
 
-## Important
-- The VLESS UUID and WebSocket path from the supplied configuration are retained.
-- TLS is terminated by Cloady's HTTPS edge; Xray listens internally without TLS.
-- This does not reproduce third-party Host/SNI values such as `Smarty.uk` or `nexus-websocket-b.intercom.io`. Those names require control/authorization over the corresponding DNS and TLS endpoint. Do not configure a third-party hostname as a disguise for this service.
-- The client's public port is normally 443 on the Cloady HTTPS hostname; the container listens on 3000.
+## ملاحظات مهمة
+- لوحة التحكم محمية بـ HTTP Basic Authentication.
+- إعدادات Xray تحفظ في `/data/settings.json` داخل الحاوية. لو المنصة لا توفر قرصًا دائمًا، قد تُفقد الإعدادات عند إعادة إنشاء الحاوية؛ احتفظ بنسخة من الإعدادات.
+- إحصاءات Mbps هي معدل حركة الشبكة الإجمالي داخل الحاوية خلال فترة التحديث، وليست اختبار سرعة إنترنت مستقلًا ولا سرعة جهاز العميل.
+- زمن الاتصال هو فحص TCP خارجي بسيط، وليس قياس Ping ICMP.
+- Xray يستمع داخليًا على 127.0.0.1:10000 بدون TLS؛ TLS ينتهي عند Cloady. رابط VLESS يستخدم `PUBLIC_HOST` وTLS على منفذ العميل 443.
+- Host وSNI يجب أن يكونا ضمن `ALLOWED_TLS_HOSTS`، ويجب أن يكون الدومين موجّهًا إلى الخدمة وأن تغطيه شهادة TLS. لا تستخدم نطاقات طرف ثالث كتمويه.
+- لا يوجد رابط اشتراك تلقائي؛ لوحة التحكم تولد رابط VLESS فرديًا قابلًا للنسخ إلى V2Box.
