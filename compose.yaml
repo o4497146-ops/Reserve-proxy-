@@ -1,16 +1,16 @@
 services:
   nginx:
-    image: nginx:alpine
-    ports:
-      - "8080:8080"
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
     depends_on:
       - xray
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    expose:
+      - "8080"
 
   xray:
-    image: teddysun/xray:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.xray
     expose:
       - "10000"
-    volumes:
-      - ./config.json:/etc/xray/config.json:ro
